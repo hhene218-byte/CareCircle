@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>健康圈 CareCircle | 智能分诊</title>
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <a class="brand" href="#triage" aria-label="回到症状自查">
+        <span class="avatar">C</span>
+        <span>健康圈 CareCircle</span>
+      </a>
+      <nav class="top-nav" aria-label="主要导航">
+        <a href="#triage">症状自查</a>
+        <a href="#departments">科室导航</a>
+        <a href="#community">经验社区</a>
+        <a href="#history">就诊记录</a>
+        <a href="#profile">我的</a>
+      </nav>
+      <button class="icon-button" type="button" aria-label="通知">⌂</button>
+    </header>
+
+    <main>
+      <section class="hero luminous-hero">
+        <div class="hero-copy glass-card">
+          <p class="eyebrow">症状自查 · 科室建议 · 就诊摘要</p>
+          <h1>描述不适状态</h1>
+          <p>输入症状后，系统会给出挂号科室、紧急程度、可能原因方向和就诊前准备。它是就医辅助，不替代医生诊断。</p>
+
+          <div class="search-shell">
+            <span>＋</span>
+            <input id="heroSearch" type="search" placeholder="输入您的症状，例如：偏头痛、胃痛、咳嗽" />
+            <button id="heroSearchButton" type="button">搜索</button>
+          </div>
+
+          <div class="hero-stats" aria-label="健康状态总览">
+            <div><strong id="healthScore">--</strong><span>评估指数</span></div>
+            <div><strong id="heroRiskText">待填写</strong><span>当前风险状态</span></div>
+            <div><strong>60秒</strong><span>生成就诊摘要</span></div>
+          </div>
+        </div>
+
+        <aside class="health-overview glass-card" aria-label="实时交互评估">
+          <div class="overview-head">
+            <div>
+              <p class="eyebrow">实时交互评估</p>
+              <h2 id="overviewStatus">等待填写症状</h2>
+            </div>
+            <span class="status-dot" id="overviewDot">○</span>
+          </div>
+          <div class="score-card">
+            <span id="scoreLabel">填写后生成</span>
+            <strong id="overviewScore">--</strong>
+            <p id="overviewHint">填写症状后，将根据严重程度和危险信号生成评估。</p>
+            <div class="score-track"><i id="overviewTrack"></i></div>
+          </div>
+          <div class="mini-vitals">
+            <article><span>①</span><strong id="selectedSymptomText">未选择</strong><p>当前症状</p></article>
+            <article><span>②</span><strong id="selectedSeverityText">4 / 10</strong><p>严重程度</p></article>
+            <article><span>③</span><strong id="selectedRedFlagText">0 项</strong><p>危险信号</p></article>
+          </div>
+        </aside>
+      </section>
+
+      <section class="notice glass-card" aria-label="医疗安全提示">
+        <strong>急救健康中心</strong>
+        <span>本工具只做就医方向参考。若出现胸痛出汗、呼吸困难、意识模糊、大出血、严重过敏、口角歪斜或肢体无力，请立即前往急诊或拨打当地急救电话。</span>
+      </section>
+
+      <section class="immersive-panel glass-card">
+        <div class="immersive-copy">
+          <p class="eyebrow">专业就诊准备</p>
+          <h2>把“不舒服”整理成医生更容易判断的信息</h2>
+          <p>平台会引导你记录症状、持续时间、危险信号、既往用药和过敏史。到医院时，你可以直接把摘要给医生看，减少遗漏。</p>
+          <div class="flow-row">
+            <span>记录症状</span>
+            <span>判断科室</span>
+            <span>生成摘要</span>
+            <span>线下就诊</span>
+          </div>
+        </div>
+        <img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=1200&q=80" alt="医生与患者在明亮诊室沟通" />
+      </section>
+
+      <section id="triage" class="workspace">
+        <div class="triage-panel glass-card">
+          <div class="section-heading">
+            <p class="eyebrow">症状自查</p>
+            <h2>按身体部位查找</h2>
+          </div>
+
+          <div class="body-grid" aria-label="按身体部位选择">
+            <button type="button" data-symptom="head"><span>☻</span>头部</button>
+            <button type="button" data-symptom="chest"><span>♡</span>胸部</button>
+            <button type="button" data-symptom="abdomen"><span>⌁</span>腹部</button>
+            <button type="button" data-symptom="pain"><span>◎</span>关节</button>
+          </div>
+
+          <div class="section-heading compact-heading">
+            <p class="eyebrow">热门症状</p>
+            <h2>快速选择</h2>
+          </div>
+          <div class="quick-symptoms" aria-label="快速选择症状">
+            <button type="button" data-symptom="fever">发热</button>
+            <button type="button" data-symptom="cough">咳嗽</button>
+            <button type="button" data-symptom="abdomen">消化不良</button>
+            <button type="button" data-symptom="mental">失眠多梦</button>
+            <button type="button" data-symptom="head">偏头痛</button>
+          </div>
+
+          <form id="triageForm" class="form-grid">
+            <label>
+              年龄
+              <input id="age" type="number" min="0" max="120" placeholder="例如 32" />
+            </label>
+
+            <label>
+              人群
+              <select id="group">
+                <option value="adult">成人</option>
+                <option value="child">儿童</option>
+                <option value="pregnant">孕产期</option>
+                <option value="elderly">老年人</option>
+              </select>
+            </label>
+
+            <label class="wide">
+              主要症状
+              <select id="symptom">
+                <option value="fever">发热</option>
+                <option value="cough">咳嗽/咽痛</option>
+                <option value="chest">胸痛/胸闷</option>
+                <option value="abdomen">腹痛/腹泻/呕吐</option>
+                <option value="head">头痛/头晕</option>
+                <option value="skin">皮疹/瘙痒</option>
+                <option value="urinary">尿频/尿痛</option>
+                <option value="period">月经异常/妇科不适</option>
+                <option value="mental">焦虑/失眠/情绪低落</option>
+                <option value="pain">腰背痛/关节痛</option>
+              </select>
+            </label>
+
+            <label>
+              持续时间
+              <select id="duration">
+                <option value="hours">数小时内</option>
+                <option value="days">1-3 天</option>
+                <option value="week">超过 3 天</option>
+                <option value="long">超过 2 周</option>
+              </select>
+            </label>
+
+            <label>
+              严重程度
+              <input id="severity" type="range" min="1" max="10" value="4" />
+              <span id="severityValue" class="range-value">4 / 10</span>
+            </label>
+
+            <fieldset class="wide">
+              <legend>是否有这些危险信号</legend>
+              <div class="check-grid">
+                <label><input type="checkbox" name="redFlag" value="呼吸困难" /> 呼吸困难</label>
+                <label><input type="checkbox" name="redFlag" value="胸痛出汗" /> 胸痛出汗</label>
+                <label><input type="checkbox" name="redFlag" value="意识模糊/抽搐" /> 意识模糊/抽搐</label>
+                <label><input type="checkbox" name="redFlag" value="大出血/黑便" /> 大出血/黑便</label>
+                <label><input type="checkbox" name="redFlag" value="面唇肿胀/严重过敏" /> 面唇肿胀/严重过敏</label>
+                <label><input type="checkbox" name="redFlag" value="口角歪斜/肢体无力" /> 口角歪斜/肢体无力</label>
+              </div>
+            </fieldset>
+
+            <label class="wide">
+              补充描述
+              <textarea id="notes" rows="4" placeholder="例如：昨晚开始发热，最高 38.8℃，伴随咽痛，吃过退烧药。"></textarea>
+            </label>
+
+            <button class="primary-button" type="submit">生成诊断分析</button>
+          </form>
+        </div>
+
+        <aside class="result-panel glass-card" aria-live="polite">
+          <div class="section-heading">
+            <p class="eyebrow">分诊分析</p>
+            <h2>建议就医路径</h2>
+          </div>
+          <div class="risk-meter" aria-label="实时风险评估">
+            <div>
+              <span>实时风险</span>
+              <strong id="riskLabel">低风险</strong>
+            </div>
+            <div class="meter-track"><span id="riskBar"></span></div>
+          </div>
+          <div id="result" class="result-empty">
+            填写左侧信息后，这里会显示首选推荐科室、匹配率、可能原因、生活方式建议和可复制的就诊摘要。
+          </div>
+        </aside>
+      </section>
+
+      <section id="departments" class="band">
+        <div class="section-heading">
+          <p class="eyebrow">科室导航</p>
+          <h2>常见科室导航</h2>
+        </div>
+        <div id="departmentGrid" class="department-grid"></div>
+      </section>
+
+      <section class="cases-section">
+        <div class="section-heading">
+          <p class="eyebrow">案例经验借鉴</p>
+          <h2>常见就医场景示例</h2>
+          <p>以下是根据常见症状整理的就医准备示例，用来帮助你理解“同样症状可能对应不同科室”。不是诊断结论。</p>
+        </div>
+        <div class="story-grid">
+          <article class="story-card glass-card">
+            <img src="https://images.unsplash.com/photo-1584515933487-779824d29309?auto=format&fit=crop&w=900&q=80" alt="发热患者测量体温" />
+            <div>
+              <span class="chip">发热咳嗽</span>
+              <h3>先记录体温曲线，再判断是否需要发热门诊</h3>
+              <p>准备最高体温、持续天数、退热药使用时间、接触史。若出现呼吸困难、意识异常或儿童精神差，应尽快就医。</p>
+            </div>
+          </article>
+          <article class="story-card glass-card">
+            <img src="https://images.unsplash.com/photo-1559757175-5700dde675bc?auto=format&fit=crop&w=900&q=80" alt="医生查看检查结果" />
+            <div>
+              <span class="chip">腹痛胃痛</span>
+              <h3>腹痛不要只按“胃病”处理</h3>
+              <p>记录疼痛位置、是否呕吐腹泻、是否黑便血便。持续加重、右下腹痛或明显脱水时，应考虑急诊或外科评估。</p>
+            </div>
+          </article>
+          <article class="story-card glass-card">
+            <img src="https://images.unsplash.com/photo-1550831107-1553da8c8464?auto=format&fit=crop&w=900&q=80" alt="医生进行心肺听诊" />
+            <div>
+              <span class="chip">胸痛胸闷</span>
+              <h3>胸痛优先排除急症</h3>
+              <p>如果胸痛伴出汗、恶心、呼吸困难、放射痛或肢体无力，不建议先在线等待，应优先急诊。</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="medicine-section">
+        <div class="section-heading">
+          <p class="eyebrow">药品科普</p>
+          <h2>常见药物了解卡</h2>
+          <p>这里只做药品知识介绍，不推荐自行购买、加量、停药或替换处方。具体用药请咨询医生或药师。</p>
+        </div>
+        <div class="medicine-grid">
+          <article class="medicine-card glass-card">
+            <span>退热止痛</span>
+            <h3>对乙酰氨基酚</h3>
+            <p>常用于缓解轻中度疼痛和降低发热。需要特别注意避免多个含同成分产品叠加，以免增加肝损伤风险。</p>
+            <a href="https://medlineplus.gov/druginfo/meds/a681004.html" target="_blank" rel="noreferrer">查看权威资料</a>
+          </article>
+          <article class="medicine-card glass-card">
+            <span>止痛抗炎</span>
+            <h3>布洛芬</h3>
+            <p>属于非甾体抗炎药，用于发热、疼痛和炎症相关不适。心血管、胃肠道、肾脏风险人群应先咨询医生。</p>
+            <a href="https://medlineplus.gov/druginfo/meds/a682159.html" target="_blank" rel="noreferrer">查看权威资料</a>
+          </article>
+          <article class="medicine-card glass-card">
+            <span>过敏症状</span>
+            <h3>西替利嗪</h3>
+            <p>常用于打喷嚏、流涕、眼痒、荨麻疹等过敏相关症状。若皮疹颜色异常、起泡或持续不改善，应就医。</p>
+            <a href="https://medlineplus.gov/druginfo/meds/a623043.html" target="_blank" rel="noreferrer">查看权威资料</a>
+          </article>
+          <article class="medicine-card glass-card">
+            <span>胃酸反流</span>
+            <h3>奥美拉唑</h3>
+            <p>属于质子泵抑制剂，可减少胃酸分泌。频繁胃痛、黑便、呕血、吞咽困难等情况不应只靠自行用药处理。</p>
+            <a href="https://medlineplus.gov/druginfo/meds/a693050.html" target="_blank" rel="noreferrer">查看权威资料</a>
+          </article>
+          <article class="medicine-card glass-card">
+            <span>抗菌药物</span>
+            <h3>抗生素</h3>
+            <p>抗生素用于细菌感染，不适用于普通病毒性感冒。是否需要使用、使用哪一种，应由医生判断。</p>
+            <a href="https://medlineplus.gov/antibiotics.html" target="_blank" rel="noreferrer">查看权威资料</a>
+          </article>
+        </div>
+      </section>
+
+      <section id="community" class="community">
+        <div class="section-heading centered-heading">
+          <p class="eyebrow">经验社区</p>
+          <h2>患者经验分享</h2>
+          <p>加入健康社区，在康复之路上寻找灵感与支持。每一个分享都可能照亮他人的生活。</p>
+        </div>
+        <div class="community-filters" aria-label="社区筛选">
+          <button type="button" class="active" data-filter="all">全部</button>
+          <button type="button" data-filter="发热">免疫系统</button>
+          <button type="button" data-filter="腹痛/腹泻/呕吐">消化系统</button>
+          <button type="button" data-filter="胸痛/胸闷">心血管</button>
+          <button type="button" data-filter="焦虑/失眠">睡眠情绪</button>
+        </div>
+        <div class="community-layout">
+          <form id="postForm" class="post-form glass-card">
+            <label>
+              标题
+              <input id="postTitle" maxlength="40" required placeholder="例如：胃痛挂消化内科的经历" />
+            </label>
+            <label>
+              关联症状
+              <select id="postSymptom">
+                <option>发热</option>
+                <option>咳嗽/咽痛</option>
+                <option>胸痛/胸闷</option>
+                <option>腹痛/腹泻/呕吐</option>
+                <option>头痛/头晕</option>
+                <option>皮疹/瘙痒</option>
+                <option>尿频/尿痛</option>
+                <option>焦虑/失眠</option>
+              </select>
+            </label>
+            <label>
+              经验内容
+              <textarea id="postBody" rows="5" maxlength="280" required placeholder="可以写挂了哪个科、做过哪些检查、医生怎么建议、恢复情况。请不要建议他人照抄药方。"></textarea>
+            </label>
+            <button class="secondary-button" type="submit">分享我的经验</button>
+          </form>
+          <div>
+            <div class="community-warning glass-card">经验分享只代表个人经历。涉及药物、剂量、停药、换药，请以医生或药师意见为准。</div>
+            <div id="postList" class="post-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="history" class="timeline-section">
+        <div class="section-heading">
+          <p class="eyebrow">就诊记录</p>
+          <h2>就诊前可以这样整理</h2>
+        </div>
+        <div class="timeline glass-card">
+          <article>
+            <span>1</span>
+            <div>
+              <h3>发现症状</h3>
+              <p>记录症状开始时间、加重因素和已经使用过的药物。</p>
+            </div>
+          </article>
+          <article>
+            <span>2</span>
+            <div>
+              <h3>正式就诊</h3>
+              <p>把生成的摘要、检查报告和既往病史带给医生。</p>
+            </div>
+          </article>
+          <article>
+            <span>3</span>
+            <div>
+              <h3>治疗计划</h3>
+              <p>治疗方案、用药剂量、复诊时间都以医生建议为准。</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="profile" class="profile-strip glass-card">
+        <div>
+          <p class="eyebrow">我的</p>
+          <h2>下一步可以升级成真正账号系统</h2>
+          <p>未来可加入个人病史、用药记录、检查报告上传、复诊提醒、医院挂号入口和医生审核内容。</p>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="移动端导航">
+      <a href="#triage" class="active"><span>＋</span>自查</a>
+      <a href="#departments"><span>♡</span>科室</a>
+      <a href="#community"><span>♧</span>社区</a>
+      <a href="#history"><span>☰</span>记录</a>
+      <a href="#profile"><span>○</span>我的</a>
+    </nav>
+
+    <footer>
+      <span>健康圈 CareCircle 分诊导航演示版</span>
+      <span>药品内容仅用于科普，不能替代医生或药师建议。</span>
+    </footer>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

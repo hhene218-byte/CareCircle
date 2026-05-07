@@ -1,0 +1,10 @@
+{
+  "name": "健康圈 CareCircle 智能分诊",
+  "short_name": "CareCircle",
+  "description": "帮助用户在就医前了解可能的挂号科室、紧急程度和就诊准备。",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#eef4f7",
+  "theme_color": "#00685f",
+  "lang": "zh-CN"
+}
